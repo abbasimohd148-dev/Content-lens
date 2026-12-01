@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  useNavigate,
+} from "@tanstack/react-router";
 import { LogOut, Settings, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { User } from "@supabase/supabase-js";
@@ -9,6 +14,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app/AppSidebar";
+import FeedbackWidget from "@/components/FeedbackWidget";
 import { ImportCsvDialog } from "@/components/app/ImportCsvDialog";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -91,6 +97,7 @@ function Workspace() {
   }
 
   const email = user?.email ?? "";
+
   const initials =
     email
       .split("@")[0]
@@ -108,6 +115,7 @@ function Workspace() {
         <SidebarInset className="min-w-0">
           <header className="sticky top-0 z-10 flex h-12 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur">
             <SidebarTrigger />
+
             <div className="mx-1 h-4 w-px bg-border" />
 
             <span className="truncate text-sm text-muted-foreground">
@@ -187,6 +195,8 @@ function Workspace() {
           <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
             <Outlet />
           </main>
+
+          {user && <FeedbackWidget />}
         </SidebarInset>
       </div>
     </SidebarProvider>
