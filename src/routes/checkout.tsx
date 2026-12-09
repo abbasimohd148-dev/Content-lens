@@ -40,6 +40,10 @@ function CheckoutPage() {
       return;
     }
 
+    const returnToDashboard = () => {
+      window.location.assign("/dashboard");
+    };
+
     const initializePaddle = () => {
       if (cancelled) return;
 
@@ -54,8 +58,11 @@ function CheckoutPage() {
           window.Paddle.Initialize({
             token,
             eventCallback: (event) => {
-              if (event.name === "checkout.completed") {
-                window.location.href = "/workspace/billing";
+              if (
+                event.name === "checkout.completed" ||
+                event.name === "checkout.closed"
+              ) {
+                returnToDashboard();
               }
             },
           });
@@ -87,7 +94,6 @@ function CheckoutPage() {
     } else if (existingScript) {
       existingScript.addEventListener("load", initializePaddle);
       existingScript.addEventListener("error", handleScriptError);
-
       script = existingScript;
     } else {
       script = document.createElement("script");
@@ -128,9 +134,7 @@ function CheckoutPage() {
           </div>
         ) : error ? (
           <div className="mt-6">
-            <p className="text-sm text-destructive">
-              {error}
-            </p>
+            <p className="text-sm text-destructive">{error}</p>
 
             <button
               type="button"
@@ -151,10 +155,10 @@ function CheckoutPage() {
         </p>
 
         <a
-          href="/pricing"
+          href="/dashboard"
           className="mt-5 inline-block text-sm text-primary underline"
         >
-          Back to pricing
+          Back to Dashboard
         </a>
       </div>
     </main>

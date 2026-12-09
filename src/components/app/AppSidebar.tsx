@@ -10,6 +10,7 @@ import {
   CreditCard,
   Settings,
   Aperture,
+  Activity,
 } from "lucide-react";
 
 import {
@@ -32,6 +33,7 @@ export const NAV = [
   {
     group: "Analyze",
     items: [
+      { title: "Monthly Usage", url: "/usage", icon: Activity },
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
       { title: "Content", url: "/content", icon: FileText },
       { title: "Diagnosis", url: "/diagnosis", icon: Stethoscope },

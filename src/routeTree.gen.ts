@@ -26,6 +26,7 @@ import { Route as WorkspaceDiagnosisRouteImport } from './routes/_workspace.diag
 import { Route as WorkspacePatternsRouteImport } from './routes/_workspace.patterns'
 import { Route as WorkspaceRecommendationsRouteImport } from './routes/_workspace.recommendations'
 import { Route as WorkspaceSettingsRouteImport } from './routes/_workspace.settings'
+import { Route as WorkspaceUsageRouteImport } from './routes/_workspace.usage'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -113,6 +114,11 @@ const WorkspaceSettingsRoute = WorkspaceSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceUsageRoute = WorkspaceUsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/patterns': typeof WorkspacePatternsRoute
   '/recommendations': typeof WorkspaceRecommendationsRoute
   '/settings': typeof WorkspaceSettingsRoute
+  '/usage': typeof WorkspaceUsageRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/patterns': typeof WorkspacePatternsRoute
   '/recommendations': typeof WorkspaceRecommendationsRoute
   '/settings': typeof WorkspaceSettingsRoute
+  '/usage': typeof WorkspaceUsageRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/_workspace/patterns': typeof WorkspacePatternsRoute
   '/_workspace/recommendations': typeof WorkspaceRecommendationsRoute
   '/_workspace/settings': typeof WorkspaceSettingsRoute
+  '/_workspace/usage': typeof WorkspaceUsageRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/patterns'
     | '/recommendations'
     | '/settings'
+    | '/usage'
     | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/patterns'
     | '/recommendations'
     | '/settings'
+    | '/usage'
     | '/auth/callback'
   id:
     | '__root__'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/_workspace/patterns'
     | '/_workspace/recommendations'
     | '/_workspace/settings'
+    | '/_workspace/usage'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
 }
@@ -373,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSettingsRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/usage': {
+      id: '/_workspace/usage'
+      path: '/usage'
+      fullPath: '/usage'
+      preLoaderRoute: typeof WorkspaceUsageRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -392,6 +411,7 @@ interface WorkspaceRouteChildren {
   WorkspacePatternsRoute: typeof WorkspacePatternsRoute
   WorkspaceRecommendationsRoute: typeof WorkspaceRecommendationsRoute
   WorkspaceSettingsRoute: typeof WorkspaceSettingsRoute
+  WorkspaceUsageRoute: typeof WorkspaceUsageRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
@@ -403,6 +423,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspacePatternsRoute: WorkspacePatternsRoute,
   WorkspaceRecommendationsRoute: WorkspaceRecommendationsRoute,
   WorkspaceSettingsRoute: WorkspaceSettingsRoute,
+  WorkspaceUsageRoute: WorkspaceUsageRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
