@@ -90,7 +90,6 @@ export const Route = createRootRouteWithContext<{
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
-
       {
         title: "ContentLens — AI YouTube Analytics & Strategy",
       },
@@ -99,7 +98,6 @@ export const Route = createRootRouteWithContext<{
         content:
           "Understand your YouTube performance, discover winning content patterns and get AI-powered recommendations to grow your channel.",
       },
-
       { property: "og:type", content: "website" },
       {
         property: "og:site_name",
@@ -118,7 +116,6 @@ export const Route = createRootRouteWithContext<{
         property: "og:url",
         content: "https://content-lens-five.vercel.app/",
       },
-
       {
         name: "twitter:card",
         content: "summary_large_image",
@@ -153,8 +150,8 @@ export const Route = createRootRouteWithContext<{
       },
       {
         rel: "icon",
-        href: "/favicon.ico",
-        type: "image/x-icon",
+        href: "/Contentlens-logo.png",
+        type: "image/png",
       },
     ],
   }),
