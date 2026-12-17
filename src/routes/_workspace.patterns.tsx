@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Sparkles, Loader2 } from "lucide-react";
+import {
+  Sparkles,
+  Loader2,
+  Lightbulb,
+  Video,
+  Target,
+  Clapperboard,
+  Layers,
+  Clock3,
+  ChartNoAxesCombined,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader, Panel } from "@/components/app/primitives";
@@ -26,11 +36,11 @@ import {
 export const Route = createFileRoute("/_workspace/patterns")({
   head: () => ({
     meta: [
-      { title: "Winning Patterns — ContentLens" },
+      { title: "Next Video Blueprint — ContentLens" },
       {
         name: "description",
         content:
-          "Patterns across your historical content, with sample sizes.",
+          "Create your next video plan using evidence from your historical content.",
       },
     ],
   }),
@@ -48,7 +58,7 @@ function Patterns() {
   const durations = byDuration(items);
   const platforms = byPlatform(items);
 
-  async function handleAnalyzePatterns() {
+  async function handleGenerateBlueprint() {
     if (!items.length || loading) return;
 
     setLoading(true);
@@ -57,19 +67,38 @@ function Patterns() {
 
     try {
       const result = await analyzeContent({
-        task: "winning_patterns",
+        task: "next_video_blueprint",
+
         instructions:
-          "Interpret the supplied content analytics. Explain which patterns " +
-          "are supported by the data and which are too uncertain to trust. " +
-          `Groups with fewer than ${MIN_SAMPLE} posts are low-sample groups. ` +
-          "Never describe low-sample groups as proven winners. Do not claim " +
-          "that a topic, duration, platform, title, or hook caused performance. " +
-          "Separate observed facts from hypotheses. Mention missing retention " +
-          "or engagement metrics when relevant. Give practical experiments " +
-          "based on the available data. Format the answer with clear headings " +
-          "and numbered points, each point on a separate line. Do not invent metrics.",
-        totalPosts: items.length,
+          "Create one practical next video blueprint using the creator's " +
+          "historical content. Prioritize repeated patterns supported by " +
+          `at least ${MIN_SAMPLE} videos. Clearly identify low-sample groups. ` +
+          "Reference actual historical titles and topics when useful. " +
+          "Include one video concept, suggested title, opening hook, " +
+          "video structure, recommended duration when supported by data, " +
+          "and measurable success criteria. Separate observed evidence " +
+          "from creative ideas. Do not invent metrics or guarantee results. " +
+          "If there is insufficient data, explain what is missing.",
+
         minimumSampleSize: MIN_SAMPLE,
+        totalVideos: items.length,
+
+        historicalVideos: items.map((item) => ({
+          title: item.title,
+          hook: item.hook,
+          topic: item.topic,
+          platform: item.platform,
+          durationSec: item.durationSec,
+          views: item.views,
+          likes: item.likes,
+          comments: item.comments,
+          shares: item.shares,
+          saves: item.saves,
+          avgWatchSec: item.avgWatchSec,
+          retention: item.retention,
+          postedAt: item.postedAt,
+        })),
+
         topicPatterns: topics.map((group) => ({
           group: group.key,
           medianViews: group.medianViews,
@@ -79,6 +108,7 @@ function Patterns() {
           sampleSize: group.n,
           lowSample: group.lowSample,
         })),
+
         durationPatterns: durations.map((group) => ({
           group: group.key,
           medianViews: group.medianViews,
@@ -88,6 +118,7 @@ function Patterns() {
           sampleSize: group.n,
           lowSample: group.lowSample,
         })),
+
         platformPatterns: platforms.map((group) => ({
           group: group.key,
           medianViews: group.medianViews,
@@ -99,37 +130,35 @@ function Patterns() {
         })),
       });
 
-      const output =
-        typeof result === "string"
-          ? result
-          : [
-              result.helped
-                ? `Patterns supported by the data:\n${result.helped}`
-                : "",
-              result.hurt
-                ? `Limitations and uncertainties:\n${result.hurt}`
-                : "",
-              result.next
-                ? `Experiments to try next:\n${result.next}`
-                : "",
-            ]
-              .filter(Boolean)
-              .join("\n\n");
+      const output = [
+        result.helped
+          ? `WHAT YOUR DATA SUGGESTS\n\n${result.helped}`
+          : "",
+        result.hurt
+          ? `LIMITATIONS AND UNCERTAINTIES\n\n${result.hurt}`
+          : "",
+        result.next
+          ? `YOUR NEXT VIDEO BLUEPRINT\n\n${result.next}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
 
       if (!output.trim()) {
-        throw new Error("The AI returned an empty interpretation.");
+        throw new Error("The AI returned an empty blueprint.");
       }
 
       setInterpretation(output);
+      toast.success("Your video blueprint is ready.");
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
-          : "Unable to analyze patterns right now.";
+          : "Unable to generate your video blueprint.";
 
       setAiError(message);
 
-      toast.error("Pattern analysis failed", {
+      toast.error("Blueprint generation failed", {
         description: message,
       });
     } finally {
@@ -139,20 +168,20 @@ function Patterns() {
 
   const header = (
     <PageHeader
-      title="Winning Patterns"
-      description={`What tends to work for your audience. Groups under ${MIN_SAMPLE} posts are flagged as low sample.`}
+      title="Next Video Blueprint"
+      description="Turn lessons from your previous videos into a practical plan for your next upload."
       actions={
         <Button
-          onClick={handleAnalyzePatterns}
+          onClick={handleGenerateBlueprint}
           disabled={!items.length || loading}
-          title="Interpret your content analytics with AI"
+          title="Generate a video blueprint using your historical content"
         >
           {loading ? (
             <Loader2 className="animate-spin" />
           ) : (
             <Sparkles />
           )}
-          {loading ? "Analyzing..." : "Analyze Patterns"}
+          {loading ? "Creating Blueprint..." : "Generate Blueprint"}
         </Button>
       }
     />
@@ -171,19 +200,62 @@ function Patterns() {
     <>
       {header}
 
-      {/* Stack each section vertically, using the full available width. */}
       <div className="flex w-full flex-col gap-4">
-        <GroupTable title="By topic" groups={topics} />
 
-        <GroupTable title="By duration" groups={durations} />
+        {/* Statistics */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <MetricCard
+            icon={Video}
+            label="Historical videos"
+            value={items.length.toLocaleString()}
+            description="Your existing content"
+          />
 
-        <GroupTable title="By platform" groups={platforms} />
+          <MetricCard
+            icon={Target}
+            label="Topics analysed"
+            value={topics.length.toLocaleString()}
+            description="Distinct topic groups"
+          />
 
-        <Panel title="Interpretation">
+          <MetricCard
+            icon={Lightbulb}
+            label="Minimum sample"
+            value={`${MIN_SAMPLE} videos`}
+            description="For stronger evidence"
+          />
+        </div>
+
+        {/* Blueprint methodology */}
+        <Panel title="How your blueprint is created">
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              ContentLens studies your historical videos to identify useful
+              patterns before suggesting your next video.
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline">Historical performance</Badge>
+              <Badge variant="outline">Topics</Badge>
+              <Badge variant="outline">Video duration</Badge>
+              <Badge variant="outline">Retention</Badge>
+              <Badge variant="outline">Engagement</Badge>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Suggestions are based on available evidence. Small samples
+              are treated as uncertain, not proven winners.
+            </p>
+          </div>
+        </Panel>
+
+        {/* AI Blueprint result */}
+        <Panel title="Your next video blueprint">
           {loading ? (
-            <div className="flex items-center gap-3 py-4 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              ContentLens is reviewing your patterns and sample sizes...
+            <div className="flex items-center gap-3 py-6 text-sm text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              ContentLens is analysing your previous videos and creating
+              your blueprint...
             </div>
           ) : aiError ? (
             <div
@@ -193,25 +265,92 @@ function Patterns() {
               {aiError}
             </div>
           ) : interpretation ? (
-            <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+            <div className="whitespace-pre-wrap break-words text-sm leading-7">
               {interpretation}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3 py-2">
+              <div className="flex items-center gap-2">
+                <Clapperboard className="h-5 w-5 text-primary" />
+                <h3 className="font-medium">
+                  Your next video starts here
+                </h3>
+              </div>
+
               <p className="text-sm text-muted-foreground">
-                Generate an AI interpretation of your topic, duration, and
-                platform results. ContentLens will distinguish measured
-                patterns from uncertain hypotheses.
+                Your blueprint hasn't been generated yet.
               </p>
+
+              <p className="text-sm text-muted-foreground">
+                Click Generate Blueprint to receive a video concept,
+                suggested title, opening hook, content structure,
+                recommended duration and success measurements.
+              </p>
+
               <p className="text-xs text-muted-foreground">
-                Results with small sample sizes are not reliable evidence of
-                a repeatable winning pattern.
+                Your historical videos are used as evidence. ContentLens
+                will clearly explain when there isn't enough data to make
+                a reliable recommendation.
               </p>
             </div>
           )}
         </Panel>
+
+        {/* Historical analytics */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <ChartNoAxesCombined className="h-5 w-5 text-primary" />
+            <h3 className="font-semibold">
+              Historical performance insights
+            </h3>
+          </div>
+
+          <GroupTable
+            title="Historical performance by topic"
+            groups={topics}
+          />
+
+          <GroupTable
+            title="Historical performance by duration"
+            groups={durations}
+          />
+
+          <GroupTable
+            title="Historical performance by platform"
+            groups={platforms}
+          />
+        </div>
       </div>
     </>
+  );
+}
+
+function MetricCard({
+  icon: Icon,
+  label,
+  value,
+  description,
+}: {
+  icon: typeof Video;
+  label: string;
+  value: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-xl border bg-card p-4">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Icon className="h-4 w-4" />
+        {label}
+      </div>
+
+      <p className="mt-2 text-2xl font-semibold tabular-nums">
+        {value}
+      </p>
+
+      <p className="mt-1 text-xs text-muted-foreground">
+        {description}
+      </p>
+    </div>
   );
 }
 
@@ -225,7 +364,9 @@ function GroupTable({
   return (
     <Panel title={title} bodyClassName="p-0">
       {!groups.length ? (
-        <InsufficientData>No data for this dimension.</InsufficientData>
+        <InsufficientData>
+          No data for this dimension.
+        </InsufficientData>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -241,16 +382,22 @@ function GroupTable({
                 <th className="px-4 py-2 text-right font-medium">
                   Engage.
                 </th>
-                <th className="px-4 py-2 text-right font-medium">Lift</th>
+                <th className="px-4 py-2 text-right font-medium">
+                  Lift
+                </th>
                 <th className="px-4 py-2 text-right font-medium">n</th>
               </tr>
             </thead>
 
             <tbody>
               {groups.map((group) => (
-                <tr key={group.key} className="border-b last:border-0">
+                <tr
+                  key={group.key}
+                  className="border-b last:border-0"
+                >
                   <td className="px-4 py-2.5">
                     {group.key}
+
                     {group.lowSample && (
                       <Badge
                         variant="outline"

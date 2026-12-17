@@ -43,7 +43,11 @@ export const NAV = [
   {
     group: "Decide",
     items: [
-      { title: "Winning Patterns", url: "/patterns", icon: Sparkles },
+      {
+        title: "Next Video Blueprint",
+        url: "/patterns",
+        icon: Sparkles,
+      },
       { title: "Recommendations", url: "/recommendations", icon: Lightbulb },
     ],
   },
